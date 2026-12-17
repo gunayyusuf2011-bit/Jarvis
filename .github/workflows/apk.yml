@@ -1,0 +1,197 @@
+name: Jarvis APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Proje dosyalarini olustur
+        run: |
+          mkdir -p app/src/main/java/com/aura/jarvis app/src/main/res/drawable
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "Jarvis"
+          include ':app'
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+              namespace 'com.aura.jarvis'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.aura.jarvis'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > app/src/main/res/drawable/ikon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#0B1220" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#4FD1FF" android:pathData="M54,24a30,30 0,1 0,0.1 0z M54,38a16,16 0,1 1,-0.1 0z"/>
+              <path android:fillColor="#4FD1FF" android:pathData="M54,46a8,8 0,1 0,0.1 0z"/>
+          </vector>
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application android:label="Jarvis" android:icon="@drawable/ikon"
+                  android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/aura/jarvis/MainActivity.java <<'EOF'
+          package com.aura.jarvis;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  WebView w = new WebView(this);
+                  w.setFitsSystemWindows(true);
+                  w.getSettings().setJavaScriptEnabled(true);
+                  w.getSettings().setDomStorageEnabled(true);
+                  w.loadUrl("file:///android_asset/index.html");
+                  setContentView(w);
+              }
+          }
+          EOF
+
+          mkdir -p app/src/main/assets
+          cat > app/src/main/assets/index.html <<'EOF'
+          <!doctype html>
+          <html lang="tr">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Jarvis</title>
+          <style>
+          *{box-sizing:border-box;margin:0}
+          html,body{height:100%}
+          body{display:flex;flex-direction:column;background:#0b1220;color:#e6f1ff;font:16px sans-serif}
+          header{padding:14px;color:#4fd1ff;font-weight:700}
+          #log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:0 12px}
+          .m{max-width:85%;padding:10px 14px;border-radius:16px;background:#17233a;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
+          .u{background:#1d6fd6;align-self:flex-end}
+          form{display:flex;gap:8px;padding:12px}
+          input{flex:1;min-width:0;padding:12px 16px;border-radius:24px;border:1px solid #2c4466;background:#111b2e;color:#e6f1ff;font:inherit}
+          button{border:0;border-radius:24px;padding:10px 16px;background:#4fd1ff;color:#06101f;font:inherit;font-weight:600}
+          </style>
+          </head>
+          <body>
+          <header>◉ JARVIS · made by Aura</header>
+          <div id="log"></div>
+          <form id="f"><input id="yazi" placeholder="Yaz…" autocomplete="off"><button>Gönder</button></form>
+          <script>
+          let h = { bilgi: {}, notlar: [] };
+          try { h = JSON.parse(localStorage.getItem("jarvis_beyin")) || h; } catch (e) {}
+          const kaydet = () => { try { localStorage.setItem("jarvis_beyin", JSON.stringify(h)); } catch (e) {} };
+          const sade = s => s.toLocaleLowerCase("tr").replace(/[?.!]+$/, "").trim()
+            .replace(/[çğıöşü]/g, c => "cgiosu"["çğıöşü".indexOf(c)]);
+          const sec = d => d[Math.floor(Math.random() * d.length)];
+          const hazir = {
+            "selam": "Selam!", "merhaba": "Merhaba!", "nasilsin": "İyiyim, sen nasılsın?",
+            "iyiyim": "Sevindim!", "seni kim yapti": "Made by Aura.", "adin ne": "Ben Jarvis.",
+            "tesekkurler": "Rica ederim!",
+            "bilmece sor": "Ben giderim o gider, içimde tik tik eder. (Cevap: saat)"
+          };
+
+          // Sadece sayılar ve + - * / için küçük bir hesaplayıcı
+          function hesapla(s) {
+            const p = s.replace(/x/g, "*").replace(/,/g, ".").replace(/\s/g, "");
+            if (!/^\d+(\.\d+)?([-+*\/]\d+(\.\d+)?)+$/.test(p)) return null;
+            const t = p.split(/([-+*\/])/);
+            const toplanacak = [+t[0]];
+            for (let i = 1; i < t.length; i += 2) {
+              const n = +t[i + 1];
+              if (t[i] === "*") toplanacak.push(toplanacak.pop() * n);
+              else if (t[i] === "/") toplanacak.push(toplanacak.pop() / n);
+              else toplanacak.push(t[i] === "-" ? -n : n);
+            }
+            const sonuc = toplanacak.reduce((a, b) => a + b, 0);
+            return Number.isFinite(sonuc) ? String(+sonuc.toFixed(8)) : "Sıfıra bölemem.";
+          }
+
+          function cevapla(girdi) {
+            const s = sade(girdi), ilk = s.split(" ")[0], kalan = s.slice(ilk.length + 1);
+            if (s === "yardim") return "saat, tarih\n12*5+3\nöğren soru = cevap\nunut soru\nnot süt al\nnotlar\nyazı tura, zar";
+            if (s === "saat" || s === "saat kac") return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+            if (s === "tarih" || s === "bugun gunlerden ne" || s === "hangi gundeyiz")
+              return new Date().toLocaleDateString("tr-TR", { dateStyle: "full" });
+            if (ilk === "ogren" && girdi.includes("=")) {
+              const i = girdi.indexOf("=");
+              const soru = sade(girdi.slice(0, i).trim().slice(6)), cevap = girdi.slice(i + 1).trim();
+              if (!soru || !cevap) return "Örnek: öğren rengim = mavi";
+              h.bilgi[soru] = cevap; kaydet(); return "Öğrendim!";
+            }
+            if (ilk === "unut" && kalan) {
+              if (!Object.hasOwn(h.bilgi, kalan)) return "Bunu zaten bilmiyorum.";
+              delete h.bilgi[kalan]; kaydet(); return "Unuttum.";
+            }
+            if (ilk === "not" && kalan) { h.notlar.push(girdi.slice(4)); kaydet(); return "Not aldım."; }
+            if (s === "notlar") return h.notlar.join("\n") || "Henüz not yok.";
+            if (s === "yazi tura") return sec(["Yazı", "Tura"]);
+            if (s === "zar") return String(sec([1, 2, 3, 4, 5, 6]));
+            if (Object.hasOwn(h.bilgi, s)) return h.bilgi[s];
+            if (Object.hasOwn(hazir, s)) return hazir[s];
+            return hesapla(s) || "Bunu bilmiyorum. Öğretmek için:\nöğren " + girdi + " = cevabın";
+          }
+
+          const log = document.getElementById("log"), yazi = document.getElementById("yazi");
+          function balon(metin, ben) {
+            const d = document.createElement("div");
+            d.className = ben ? "m u" : "m";
+            d.textContent = metin;
+            log.appendChild(d);
+            log.scrollTop = log.scrollHeight;
+          }
+          document.getElementById("f").onsubmit = e => {
+            e.preventDefault();
+            const soru = yazi.value.trim();
+            if (!soru) return;
+            yazi.value = "";
+            balon(soru, true);
+            balon(cevapla(soru));
+          };
+          balon("Merhaba! Neler yapabildiğimi görmek için 'yardım' yaz.");
+          </script>
+          </body>
+          </html>
+          EOF
+
+      - name: APK derle
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+      
+          name: jarvis-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
