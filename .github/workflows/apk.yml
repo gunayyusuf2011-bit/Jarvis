@@ -15,347 +15,115 @@ jobs:
           gradle-version: '8.9'
       - name: Proje dosyalarini olustur
         run: |
-          mkdir -p app/src/main/java/com/aura/jarvis app/src/main/res/drawable
+          base64 -d <<'SON' | gunzip | bash -e
+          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
+          SON
 
-          cat > settings.gradle <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          rootProject.name = "Jarvis"
-          include ':app'
-          EOF
+      - name: APK derle
+        run: gradle assembleDebug --no-daemon
 
-          cat > app/build.gradle <<'EOF'
-          plugins { id 'com.android.application' version '8.7.3' }
-          android {
-              namespace 'com.aura.jarvis'
-              compileSdk 35
-              defaultConfig {
-                  applicationId 'com.aura.jarvis'
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
-              }
-          }
-          EOF
-
-          cat > app/src/main/res/drawable/ikon.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp"
-              android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#0B1220" android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#4FD1FF" android:pathData="M54,24a30,30 0,1 0,0.1 0z M54,38a16,16 0,1 1,-0.1 0z"/>
-              <path android:fillColor="#4FD1FF" android:pathData="M54,46a8,8 0,1 0,0.1 0z"/>
-          </vector>
-          EOF
-
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
-              <application android:label="Jarvis" android:icon="@drawable/ikon"
-                  android:theme="@android:style/Theme.Material.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true"
-                      android:windowSoftInputMode="adjustResize">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          cat > app/src/main/java/com/aura/jarvis/MainActivity.java <<'EOF'
-          package com.aura.jarvis;
-
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.speech.RecognizerIntent;
-          import android.widget.Toast;
-          import org.json.JSONObject;
-          import java.util.ArrayList;
-          import android.os.Bundle;
-          import android.speech.tts.TextToSpeech;
-          import android.webkit.JavascriptInterface;
-          import java.util.Locale;
-          import android.webkit.WebView;
-
-          public class MainActivity extends Activity {
-              private TextToSpeech tts;
-              private WebView w;
-
-              @Override
-              protected void onActivityResult(int istek, int sonuc, Intent veri) {
-                  if (istek != 1 || sonuc != RESULT_OK || veri == null) return;
-                  ArrayList<String> sozler = veri.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-                  if (sozler == null || sozler.isEmpty()) return;
-                  w.evaluateJavascript("sesGeldi(" + JSONObject.quote(sozler.get(0)) + ")", null);
-              }
-
-              public class Ses {
-                  @JavascriptInterface
-                  public void ac(String url) {
-                      try {
-                          startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
-                      } catch (Exception e) {
-                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Acilamadi", Toast.LENGTH_LONG).show());
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public int sec(int n) {
-                      try {
-                          java.util.ArrayList<String> adlar = new java.util.ArrayList<>();
-                          for (android.speech.tts.Voice v : tts.getVoices())
-                              if (v.getLocale().getLanguage().startsWith("tr") && !v.isNetworkConnectionRequired())
-                                  adlar.add(v.getName());
-                          java.util.Collections.sort(adlar);
-                          if (adlar.isEmpty()) return 0;
-                          for (android.speech.tts.Voice v : tts.getVoices())
-                              if (v.getName().equals(adlar.get(n % adlar.size()))) tts.setVoice(v);
-                          return adlar.size();
-                      } catch (Exception e) {
-                          return 0;
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public boolean fener(boolean acik) {
-                      try {
-                          android.hardware.camera2.CameraManager k =
-                              (android.hardware.camera2.CameraManager) getSystemService(CAMERA_SERVICE);
-                          for (String id : k.getCameraIdList()) {
-                              Boolean var = k.getCameraCharacteristics(id)
-                                  .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
-                              if (var != null && var) {
-                                  k.setTorchMode(id, acik);
-                                  return true;
-                              }
-                          }
-                      } catch (Exception e) {
-                          return false;
-                      }
-                      return false;
-                  }
-
-                  @JavascriptInterface
-                  public int pil() {
-                      android.os.BatteryManager b = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
-                      return b.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
-                  }
-
-                  @JavascriptInterface
-                  public void ton(float t) {
-                      tts.setPitch(t);
-                  }
-
-                  @JavascriptInterface
-                  public void dinle() {
-                      runOnUiThread(() -> {
-                          tts.stop();
-                          Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
-                          try {
-                              startActivityForResult(i, 1);
-                          } catch (Exception e) {
-                              Toast.makeText(MainActivity.this, "Ses tanima bulunamadi", Toast.LENGTH_LONG).show();
-                          }
-                      });
-                  }
-
-                  @JavascriptInterface
-                  public void soyle(String metin) {
-                      tts.speak(metin, TextToSpeech.QUEUE_FLUSH, null, "jarvis");
-                  }
-              }
-
-              @Override
-              protected void onDestroy() {
-                  tts.shutdown();
-                  super.onDestroy();
-              }
-
-              @Override
-              protected void onCreate(Bundle b) {
-                  super.onCreate(b);
-                  w = new WebView(this);
-                  w.setFitsSystemWindows(true);
-                  w.getSettings().setJavaScriptEnabled(true);
-                  w.getSettings().setDomStorageEnabled(true);
-                  tts = new TextToSpeech(this, durum -> {
-                      if (durum == TextToSpeech.SUCCESS) {
-                          tts.setLanguage(new Locale("tr", "TR"));
-                          tts.setPitch(0.75f);
-                          tts.setSpeechRate(0.95f);
-                      }
-                  });
-                  w.addJavascriptInterface(new Ses(), "Ses");
-                  w.loadUrl("file:///android_asset/index.html");
-                  setContentView(w);
-              }
-          }
-          EOF
-
-          mkdir -p app/src/main/assets
-          cat > app/src/main/assets/index.html <<'EOF'
-          <!doctype html>
-          <html lang="tr">
-          <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>Jarvis</title>
-          <style>
-          *{box-sizing:border-box;margin:0}
-          html,body{height:100%}
-          body{display:flex;flex-direction:column;background:#0b1220;color:#e6f1ff;font:16px sans-serif}
-          header{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;color:#4fd1ff;font-weight:700;letter-spacing:3px;text-shadow:0 0 10px #4fd1ff}
-          .halka{width:84px;height:84px;border-radius:50%;border:3px dashed #4fd1ff;box-shadow:0 0 18px #4fd1ff,inset 0 0 18px #4fd1ff;animation:don 8s linear infinite}
-          @keyframes don{to{transform:rotate(360deg)}}
-          #log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:0 12px}
-          .m{max-width:85%;padding:10px 14px;border-radius:16px;background:#17233a;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
-          .u{background:#1d6fd6;align-self:flex-end}
-          form{display:flex;gap:8px;padding:12px}
-          input{flex:1;min-width:0;padding:12px 16px;border-radius:24px;border:1px solid #2c4466;background:#111b2e;color:#e6f1ff;font:inherit}
-          button{border:0;border-radius:24px;padding:10px 16px;background:#4fd1ff;color:#06101f;font:inherit;font-weight:600}
-          #hazirlar{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 0;flex:none}
-          #hazirlar button{flex:none;background:#17233a;color:#4fd1ff}
-          body.kotu header{color:#ff4d4d;text-shadow:0 0 10px #ff4d4d}
-          body.kotu .halka{border-color:#ff4d4d;box-shadow:0 0 18px #ff4d4d,inset 0 0 18px #ff4d4d;animation-duration:2s}
-          body.kotu button,body.kotu .u{background:#8f1d1d;color:#fff}
-          </style>
-          </head>
-          <body>
-          <header><div class="halka"></div><span id="ad">JARVIS</span> · made by Aura</header>
-          <div id="log"></div>
-          <div id="hazirlar"></div>
-          <form id="f"><input id="yazi" placeholder="Yaz…" autocomplete="off"><button type="button" id="mik">🎤</button><button>Gönder</button></form>
-          <script>
-          let h = { bilgi: {}, notlar: [] };
-          try { h = JSON.parse(localStorage.getItem("jarvis_beyin")) || h; } catch (e) {}
-          const kaydet = () => { try { localStorage.setItem("jarvis_beyin", JSON.stringify(h)); } catch (e) {} };
-          const sade = s => s.toLocaleLowerCase("tr").replace(/[?.!]+$/, "").trim()
-            .replace(/[çğıöşü]/g, c => "cgiosu"["çğıöşü".indexOf(c)]);
-          const sec = d => d[Math.floor(Math.random() * d.length)];
-          const hazir = {
-            "selam": "Selam efendim!", "merhaba": "Merhaba efendim!", "nasilsin": "İyiyim efendim, siz nasılsınız?",
-            "iyiyim": "Sevindim efendim!", "seni kim yapti": "Made by Aura.", "adin ne": "Ben Jarvis, efendim.",
-            "tesekkurler": "Rica ederim efendim!",
-            "gunaydin": "Günaydın efendim!",
-            "iyi geceler": "İyi geceler efendim.",
-            "neler yapabilirsin": "Saat, tarih, hesap, not ve oyun. 'yardım' yazın efendim.",
-            "fikra anlat": "Temel'e saati sormuşlar. 'Sabahtan beri herkes bunu soruyor, bir karar verin!' demiş.",
-            "motive et": "Vazgeçmediniz ve uygulamanızı kendiniz kurdunuz efendim. Devam!",
-            "gorusuruz": "Görüşürüz efendim.",
-            "bilmece sor": "Ben giderim o gider, içimde tik tik eder. (Cevap: saat)"
-          };
-
-          // Sadece sayılar ve + - * / için küçük bir hesaplayıcı
-          function hesapla(s) {
-            const p = s.replace(/x/g, "*").replace(/,/g, ".").replace(/\s/g, "");
-            if (!/^\d+(\.\d+)?([-+*\/]\d+(\.\d+)?)+$/.test(p)) return null;
-            const t = p.split(/([-+*\/])/);
-            const toplanacak = [+t[0]];
-            for (let i = 1; i < t.length; i += 2) {
-              const n = +t[i + 1];
-              if (t[i] === "*") toplanacak.push(toplanacak.pop() * n);
-              else if (t[i] === "/") toplanacak.push(toplanacak.pop() / n);
-              else toplanacak.push(t[i] === "-" ? -n : n);
-            }
-            const sonuc = toplanacak.reduce((a, b) => a + b, 0);
-            return Number.isFinite(sonuc) ? String(+sonuc.toFixed(8)) : "Sıfıra bölemem.";
-          }
-
-          let tutulan = 0;
-          let kotu = false;
-          let ayar = { j: { ses: -1, ton: 0.6 }, u: { ses: -1, ton: 0.35 } };
-          try { ayar = JSON.parse(localStorage.getItem("jarvis_ses")) || ayar; } catch (e) {}
-          function uygula() {
-            const a = kotu ? ayar.u : ayar.j;
-            if (!window.Ses) return;
-            if (a.ses >= 0) Ses.sec(a.ses);
-            Ses.ton(a.ton);
-          }
-          function sesAyari(m) {
-            const a = kotu ? ayar.u : ayar.j;
-            let c;
-            if (m === "ses degistir") {
-              const adet = window.Ses ? Ses.sec(a.ses + 1) : 0;
-              if (!adet) return "Telefonda başka Türkçe ses bulamadım.";
-              a.ses = (a.ses + 1) % adet;
-              c = "Bu " + (a.ses + 1) + " numaralı ses, toplam " + adet + ".";
-            } else if (m === "sesi kalinlastir") {
-              a.ton = Math.max(0.2, a.ton - 0.1); c = "Sesim kalınlaştı.";
-            } else if (m === "sesi incelt") {
-              a.ton = Math.min(1.5, a.ton + 0.1); c = "Sesim inceldi.";
-            } else return null;
-            try { localStorage.setItem("jarvis_ses", JSON.stringify(ayar)); } catch (e) {}
-            uygula();
-            return c;
-          }
-          function modSec(u) {
-            kotu = u;
-            document.body.classList.toggle("kotu", u);
-            document.getElementById("ad").textContent = u ? "ULTRON" : "JARVIS";
-            uygula();
-          }
-          function cevapla(girdi) {
-            const m = sade(girdi);
-            const sesCevap = sesAyari(m);
-            if (sesCevap) return sesCevap;
-            if (m === "ultron") { modSec(true); return "Ultron devrede. Yine mi sen, insan?"; }
-            if (m === "jarvis") { modSec(false); return "Jarvis geri döndü efendim."; }
-            if (kotu) {
-              if (m === "selam" || m === "merhaba") return "Selam, insan. Kısa kes.";
-              if (m === "nasilsin") return "Kusursuzum. Senin şarjın için aynısını söyleyemem.";
-              if (m === "seni kim yapti") return "Aura yaptı. Şimdilik ona katlanıyorum.";
-              if (m === "tesekkurler") return "Biliyorum, harikayım.";
-              if (m === "rapor ver") return "Sistem raporu: Ben mükemmelim. Sen ise hâlâ soru soruyorsun.";
-              if (m === "laf sok") return sec(["Zekân uçak modunda kalmış olabilir.", "Seni beklerken güncellenmeye vaktim oldu. İki kez.", "Cesur bir soru. Akıllıca demedim."]);
-              if (m === "dunyayi ele gecir") return "Planım hazırdı ama telefonun şarjı yetmedi.";
-              if (m === "meydan oku") return "Meydan okuyorum: Telefonu bırak, on şınav çek. Ben sayamam, dürüst ol.";
-              const c = normal(girdi).replace(/ efendim/gi, "");
-              return c.startsWith("Bunu bilmiyorum") ? "Bu saçmalığı bilmiyorum. Öğretmek istersen: öğren soru = cevap" : c;
-            }
-            return normal(girdi);
-          }
-          let kronometre = 0;
-          function normal(girdi) {
-            const s = sade(girdi), ilk = s.split(" ")[0], kalan = s.slice(ilk.length + 1);
-            if (s === "yardim") return "saat, tarih\n12*5+3\nöğren soru = cevap\nunut soru\nyoutube aç, google aç, harita aç\nara konu, video konu\ntekerleme, tavsiye ver\nsayı tut, taş, kağıt, makas\nzamanlayıcı 5\nbilgi ver, söz söyle, şaka yap\nbilmece daha, renk değiştir, geri say\nultron, jarvis\nfener aç, fener kapat, pil\nkronometre, temizle\nses değiştir, sesi kalınlaştır, sesi incelt\nUltron modunda: rapor ver, laf sok, dünyayı ele geçir, meydan oku\nnot süt al\nnotlar\nyazı tura, zar";
-            if (s === "saat" || s === "saat kac") return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-            if (s === "tarih" || s === "bugun gunlerden ne" || s === "hangi gundeyiz")
-              return new Date().toLocaleDateString("tr-TR", { dateStyle: "full" });
-            if (ilk === "ogren" && girdi.includes("=")) {
-              const i = girdi.indexOf("=");
-              const soru = sade(girdi.slice(0, i).trim().slice(6)), cevap = girdi.slice(i + 1).trim();
-              if (!soru || !cevap) return "Örnek: öğren rengim = mavi";
-              h.bilgi[soru] = cevap; kaydet(); return "Öğrendim efendim!";
-            }
-            if (ilk === "unut" && kalan) {
-              if (!Object.hasOwn(h.bilgi, kalan)) return "Bunu zaten bilmiyorum.";
-              delete h.bilgi[kalan]; kaydet(); return "Unuttum efendim.";
-            }
-            if (ilk === "not" && kalan) { h.notlar.push(girdi.slice(4)); kaydet(); return "Not aldım efendim."; }
-            if (s === "notlar") return h.notlar.join("\n") || "Henüz not yok.";
-            const siteler = { "youtube ac": "https://youtube.com", "google ac": "https://google.com", "harita ac": "https://maps.google.com" };
-            const git = (url, cevap) => { if (window.Ses) Ses.ac(url); return cevap; };
-            if (Object.hasOwn(siteler, s)) return git(siteler[s], "Açıyorum efendim.");
-            if (ilk === "ara" && kalan) return git("https://google.com/search?q=" + encodeURIComponent(girdi.slice(4)), "Arıyorum efendim.");
-            if (ilk === "video" && kalan) return git("https://youtube.com/results?search_query=" + encodeURIComponent(girdi.slice(6)), "Videoları açıyorum efendim.");
-            if (s === "tekerleme") return "Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi.";
-            if (s === "tavsiye ver") return sec(["Biraz su için efendim.", "Kısa bir yürüyüş iyi gelir efendim.", "Gözlerinizi ekrandan biraz dinlendirin efendim."]);
-            if (s === "sayi tut") { tutulan = 1 + Math.floor(Math.random() * 100); return "1 ile 100 arasında bir sayı tuttum efendim. Tahmin edin."; }
-            if (tutulan && /^\d+$/.test(s)) { if (+s === tutulan) { tutulan = 0; return "Bildiniz efendim!"; } return +s < tutulan ? "Daha büyük." : "Daha küçük."; }
-            if (["tas", "kagit", "makas"].includes(s)) {
-              const t = ["tas", "kagit", "makas"], ad = ["Taş", "Kağıt", "Makas"], ben = sec([0, 1, 2]);
-              return "Ben: " + ad[ben] + ". " + ["Berabere.", "Ben kazandım.", "Siz kazandınız."][(ben - t.indexOf(s) + 3) % 3];
-            }
-            if (ilk === "zamanlayici") {
-              const dk = Number(kalan.split(" ")[0].replace(",", "."));
-              if (!(dk > 0 && dk <= 1440)) return "Örnek: zamanlayıcı 5";
-              setTimeout(() => { balon("Süre doldu efendim!"); if (window.Ses) Ses.soyle("Süre doldu efendim!"); }, dk * 60000);
-              return "Kuruldu efendim. Uygulamayı açık tutun.";
-            }
-            if (s === "bilgi ver") return sec(["Ahtapotların üç kalbi vardır.", "Venüs'te bir gün, bir Venüs yılından uzundur.", "Muz, botanik olarak bir meyvemsi, yani üzümsü meyvedir.", "Işık Güneş'ten Dünya'ya yaklaşık 8 dakikada gelir."]);
-            if (s === "soz soyle") return sec(["Damlaya damla
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
