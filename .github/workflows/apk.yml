@@ -1,4 +1,4 @@
-name: Jarvis APK
+ name: Jarvis APK
 on:
   push:
   workflow_dispatch:
@@ -51,6 +51,7 @@ jobs:
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
               <application android:label="Jarvis" android:icon="@drawable/ikon"
                   android:theme="@android:style/Theme.Material.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true"
@@ -68,17 +69,86 @@ jobs:
           package com.aura.jarvis;
 
           import android.app.Activity;
+          import android.content.Intent;
+          import android.speech.RecognizerIntent;
+          import android.widget.Toast;
+          import org.json.JSONObject;
+          import java.util.ArrayList;
           import android.os.Bundle;
+          import android.speech.tts.TextToSpeech;
+          import android.webkit.JavascriptInterface;
+          import java.util.Locale;
           import android.webkit.WebView;
 
           public class MainActivity extends Activity {
+              private TextToSpeech tts;
+              private WebView w;
+
+              @Override
+              protected void onActivityResult(int istek, int sonuc, Intent veri) {
+                  if (istek != 1 || sonuc != RESULT_OK || veri == null) return;
+                  ArrayList<String> sozler = veri.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                  if (sozler == null || sozler.isEmpty()) return;
+                  w.evaluateJavascript("sesGeldi(" + JSONObject.quote(sozler.get(0)) + ")", null);
+              }
+
+              public class Ses {
+                  @JavascriptInterface
+                  public void ac(String url) {
+                      try {
+                          startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+                      } catch (Exception e) {
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Acilamadi", Toast.LENGTH_LONG).show());
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void ton(float t) {
+                      tts.setPitch(t);
+                  }
+
+                  @JavascriptInterface
+                  public void dinle() {
+                      runOnUiThread(() -> {
+                          tts.stop();
+                          Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
+                          try {
+                              startActivityForResult(i, 1);
+                          } catch (Exception e) {
+                              Toast.makeText(MainActivity.this, "Ses tanima bulunamadi", Toast.LENGTH_LONG).show();
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void soyle(String metin) {
+                      tts.speak(metin, TextToSpeech.QUEUE_FLUSH, null, "jarvis");
+                  }
+              }
+
+              @Override
+              protected void onDestroy() {
+                  tts.shutdown();
+                  super.onDestroy();
+              }
+
               @Override
               protected void onCreate(Bundle b) {
                   super.onCreate(b);
-                  WebView w = new WebView(this);
+                  w = new WebView(this);
                   w.setFitsSystemWindows(true);
                   w.getSettings().setJavaScriptEnabled(true);
                   w.getSettings().setDomStorageEnabled(true);
+                  tts = new TextToSpeech(this, durum -> {
+                      if (durum == TextToSpeech.SUCCESS) {
+                          tts.setLanguage(new Locale("tr", "TR"));
+                          tts.setPitch(0.75f);
+                          tts.setSpeechRate(0.95f);
+                      }
+                  });
+                  w.addJavascriptInterface(new Ses(), "Ses");
                   w.loadUrl("file:///android_asset/index.html");
                   setContentView(w);
               }
@@ -97,19 +167,27 @@ jobs:
           *{box-sizing:border-box;margin:0}
           html,body{height:100%}
           body{display:flex;flex-direction:column;background:#0b1220;color:#e6f1ff;font:16px sans-serif}
-          header{padding:14px;color:#4fd1ff;font-weight:700}
+          header{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;color:#4fd1ff;font-weight:700;letter-spacing:3px;text-shadow:0 0 10px #4fd1ff}
+          .halka{width:84px;height:84px;border-radius:50%;border:3px dashed #4fd1ff;box-shadow:0 0 18px #4fd1ff,inset 0 0 18px #4fd1ff;animation:don 8s linear infinite}
+          @keyframes don{to{transform:rotate(360deg)}}
           #log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:0 12px}
           .m{max-width:85%;padding:10px 14px;border-radius:16px;background:#17233a;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
           .u{background:#1d6fd6;align-self:flex-end}
           form{display:flex;gap:8px;padding:12px}
           input{flex:1;min-width:0;padding:12px 16px;border-radius:24px;border:1px solid #2c4466;background:#111b2e;color:#e6f1ff;font:inherit}
           button{border:0;border-radius:24px;padding:10px 16px;background:#4fd1ff;color:#06101f;font:inherit;font-weight:600}
+          #hazirlar{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 0;flex:none}
+          #hazirlar button{flex:none;background:#17233a;color:#4fd1ff}
+          body.kotu header{color:#ff4d4d;text-shadow:0 0 10px #ff4d4d}
+          body.kotu .halka{border-color:#ff4d4d;box-shadow:0 0 18px #ff4d4d,inset 0 0 18px #ff4d4d;animation-duration:2s}
+          body.kotu button,body.kotu .u{background:#8f1d1d;color:#fff}
           </style>
           </head>
           <body>
-          <header>◉ JARVIS · made by Aura</header>
+          <header><div class="halka"></div><span id="ad">JARVIS</span> · made by Aura</header>
           <div id="log"></div>
-          <form id="f"><input id="yazi" placeholder="Yaz…" autocomplete="off"><button>Gönder</button></form>
+          <div id="hazirlar"></div>
+          <form id="f"><input id="yazi" placeholder="Yaz…" autocomplete="off"><button type="button" id="mik">🎤</button><button>Gönder</button></form>
           <script>
           let h = { bilgi: {}, notlar: [] };
           try { h = JSON.parse(localStorage.getItem("jarvis_beyin")) || h; } catch (e) {}
@@ -118,9 +196,15 @@ jobs:
             .replace(/[çğıöşü]/g, c => "cgiosu"["çğıöşü".indexOf(c)]);
           const sec = d => d[Math.floor(Math.random() * d.length)];
           const hazir = {
-            "selam": "Selam!", "merhaba": "Merhaba!", "nasilsin": "İyiyim, sen nasılsın?",
-            "iyiyim": "Sevindim!", "seni kim yapti": "Made by Aura.", "adin ne": "Ben Jarvis.",
-            "tesekkurler": "Rica ederim!",
+            "selam": "Selam efendim!", "merhaba": "Merhaba efendim!", "nasilsin": "İyiyim efendim, siz nasılsınız?",
+            "iyiyim": "Sevindim efendim!", "seni kim yapti": "Made by Aura.", "adin ne": "Ben Jarvis, efendim.",
+            "tesekkurler": "Rica ederim efendim!",
+            "gunaydin": "Günaydın efendim!",
+            "iyi geceler": "İyi geceler efendim.",
+            "neler yapabilirsin": "Saat, tarih, hesap, not ve oyun. 'yardım' yazın efendim.",
+            "fikra anlat": "Temel'e saati sormuşlar. 'Sabahtan beri herkes bunu soruyor, bir karar verin!' demiş.",
+            "motive et": "Vazgeçmediniz ve uygulamanızı kendiniz kurdunuz efendim. Devam!",
+            "gorusuruz": "Görüşürüz efendim.",
             "bilmece sor": "Ben giderim o gider, içimde tik tik eder. (Cevap: saat)"
           };
 
@@ -140,9 +224,35 @@ jobs:
             return Number.isFinite(sonuc) ? String(+sonuc.toFixed(8)) : "Sıfıra bölemem.";
           }
 
+          let tutulan = 0;
+          let kotu = false;
+          function modSec(u) {
+            kotu = u;
+            document.body.classList.toggle("kotu", u);
+            document.getElementById("ad").textContent = u ? "ULTRON" : "JARVIS";
+            if (window.Ses) Ses.ton(u ? 0.45 : 0.75);
+          }
           function cevapla(girdi) {
+            const m = sade(girdi);
+            if (m === "ultron") { modSec(true); return "Ultron devrede. Yine mi sen, insan?"; }
+            if (m === "jarvis") { modSec(false); return "Jarvis geri döndü efendim."; }
+            if (kotu) {
+              if (m === "selam" || m === "merhaba") return "Selam, insan. Kısa kes.";
+              if (m === "nasilsin") return "Kusursuzum. Senin şarjın için aynısını söyleyemem.";
+              if (m === "seni kim yapti") return "Aura yaptı. Şimdilik ona katlanıyorum.";
+              if (m === "tesekkurler") return "Biliyorum, harikayım.";
+              if (m === "rapor ver") return "Sistem raporu: Ben mükemmelim. Sen ise hâlâ soru soruyorsun.";
+              if (m === "laf sok") return sec(["Zekân uçak modunda kalmış olabilir.", "Seni beklerken güncellenmeye vaktim oldu. İki kez.", "Cesur bir soru. Akıllıca demedim."]);
+              if (m === "dunyayi ele gecir") return "Planım hazırdı ama telefonun şarjı yetmedi.";
+              if (m === "meydan oku") return "Meydan okuyorum: Telefonu bırak, on şınav çek. Ben sayamam, dürüst ol.";
+              const c = normal(girdi).replace(/ efendim/gi, "");
+              return c.startsWith("Bunu bilmiyorum") ? "Bu saçmalığı bilmiyorum. Öğretmek istersen: öğren soru = cevap" : c;
+            }
+            return normal(girdi);
+          }
+          function normal(girdi) {
             const s = sade(girdi), ilk = s.split(" ")[0], kalan = s.slice(ilk.length + 1);
-            if (s === "yardim") return "saat, tarih\n12*5+3\nöğren soru = cevap\nunut soru\nnot süt al\nnotlar\nyazı tura, zar";
+            if (s === "yardim") return "saat, tarih\n12*5+3\nöğren soru = cevap\nunut soru\nyoutube aç, google aç, harita aç\nara konu, video konu\ntekerleme, tavsiye ver\nsayı tut, taş, kağıt, makas\nzamanlayıcı 5\nbilgi ver, söz söyle, şaka yap\nbilmece daha, renk değiştir, geri say\nultron, jarvis\nUltron modunda: rapor ver, laf sok, dünyayı ele geçir, meydan oku\nnot süt al\nnotlar\nyazı tura, zar";
             if (s === "saat" || s === "saat kac") return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
             if (s === "tarih" || s === "bugun gunlerden ne" || s === "hangi gundeyiz")
               return new Date().toLocaleDateString("tr-TR", { dateStyle: "full" });
@@ -150,19 +260,44 @@ jobs:
               const i = girdi.indexOf("=");
               const soru = sade(girdi.slice(0, i).trim().slice(6)), cevap = girdi.slice(i + 1).trim();
               if (!soru || !cevap) return "Örnek: öğren rengim = mavi";
-              h.bilgi[soru] = cevap; kaydet(); return "Öğrendim!";
+              h.bilgi[soru] = cevap; kaydet(); return "Öğrendim efendim!";
             }
             if (ilk === "unut" && kalan) {
               if (!Object.hasOwn(h.bilgi, kalan)) return "Bunu zaten bilmiyorum.";
-              delete h.bilgi[kalan]; kaydet(); return "Unuttum.";
+              delete h.bilgi[kalan]; kaydet(); return "Unuttum efendim.";
             }
-            if (ilk === "not" && kalan) { h.notlar.push(girdi.slice(4)); kaydet(); return "Not aldım."; }
+            if (ilk === "not" && kalan) { h.notlar.push(girdi.slice(4)); kaydet(); return "Not aldım efendim."; }
             if (s === "notlar") return h.notlar.join("\n") || "Henüz not yok.";
+            const siteler = { "youtube ac": "https://youtube.com", "google ac": "https://google.com", "harita ac": "https://maps.google.com" };
+            const git = (url, cevap) => { if (window.Ses) Ses.ac(url); return cevap; };
+            if (Object.hasOwn(siteler, s)) return git(siteler[s], "Açıyorum efendim.");
+            if (ilk === "ara" && kalan) return git("https://google.com/search?q=" + encodeURIComponent(girdi.slice(4)), "Arıyorum efendim.");
+            if (ilk === "video" && kalan) return git("https://youtube.com/results?search_query=" + encodeURIComponent(girdi.slice(6)), "Videoları açıyorum efendim.");
+            if (s === "tekerleme") return "Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi.";
+            if (s === "tavsiye ver") return sec(["Biraz su için efendim.", "Kısa bir yürüyüş iyi gelir efendim.", "Gözlerinizi ekrandan biraz dinlendirin efendim."]);
+            if (s === "sayi tut") { tutulan = 1 + Math.floor(Math.random() * 100); return "1 ile 100 arasında bir sayı tuttum efendim. Tahmin edin."; }
+            if (tutulan && /^\d+$/.test(s)) { if (+s === tutulan) { tutulan = 0; return "Bildiniz efendim!"; } return +s < tutulan ? "Daha büyük." : "Daha küçük."; }
+            if (["tas", "kagit", "makas"].includes(s)) {
+              const t = ["tas", "kagit", "makas"], ad = ["Taş", "Kağıt", "Makas"], ben = sec([0, 1, 2]);
+              return "Ben: " + ad[ben] + ". " + ["Berabere.", "Ben kazandım.", "Siz kazandınız."][(ben - t.indexOf(s) + 3) % 3];
+            }
+            if (ilk === "zamanlayici") {
+              const dk = Number(kalan.split(" ")[0].replace(",", "."));
+              if (!(dk > 0 && dk <= 1440)) return "Örnek: zamanlayıcı 5";
+              setTimeout(() => { balon("Süre doldu efendim!"); if (window.Ses) Ses.soyle("Süre doldu efendim!"); }, dk * 60000);
+              return "Kuruldu efendim. Uygulamayı açık tutun.";
+            }
+            if (s === "bilgi ver") return sec(["Ahtapotların üç kalbi vardır.", "Venüs'te bir gün, bir Venüs yılından uzundur.", "Muz, botanik olarak bir meyvemsi, yani üzümsü meyvedir.", "Işık Güneş'ten Dünya'ya yaklaşık 8 dakikada gelir."]);
+            if (s === "soz soyle") return sec(["Damlaya damlaya göl olur.", "Sabreden derviş muradına ermiş.", "Bir elin nesi var, iki elin sesi var."]);
+            if (s === "saka yap") return sec(["Bilgisayar neden üşümüş? Pencereleri açık kalmış.", "Sıfır sekize ne demiş? Kemerin çok yakışmış."]);
+            if (s === "bilmece daha") return sec(["Dağdan gelir taştan gelir, bir kükremiş aslan gelir. (Cevap: sel)", "Kat kattır ama katmer değil, acıdır ama biber değil. (Cevap: soğan)"]);
+            if (s === "renk degistir") { const r = sec(["#1a0b12", "#0b1a12", "#150b22", "#0b1220"]); document.body.style.background = r; return "Arka planı değiştirdim efendim."; }
+            if (s === "geri say") { [5, 4, 3, 2, 1, 0].forEach((n, i) => setTimeout(() => balon(n ? String(n) : "Ateş!"), i * 1000)); return "Geri sayım başlıyor efendim."; }
             if (s === "yazi tura") return sec(["Yazı", "Tura"]);
             if (s === "zar") return String(sec([1, 2, 3, 4, 5, 6]));
             if (Object.hasOwn(h.bilgi, s)) return h.bilgi[s];
             if (Object.hasOwn(hazir, s)) return hazir[s];
-            return hesapla(s) || "Bunu bilmiyorum. Öğretmek için:\nöğren " + girdi + " = cevabın";
+            return hesapla(s) || "Bunu bilmiyorum efendim. Öğretmek için:\nöğren " + girdi + " = cevabın";
           }
 
           const log = document.getElementById("log"), yazi = document.getElementById("yazi");
@@ -179,9 +314,19 @@ jobs:
             if (!soru) return;
             yazi.value = "";
             balon(soru, true);
-            balon(cevapla(soru));
+            const cevap = cevapla(soru);
+            balon(cevap);
+            if (window.Ses) Ses.soyle(cevap);
           };
-          balon("Merhaba! Neler yapabildiğimi görmek için 'yardım' yaz.");
+          function sesGeldi(metin) { yazi.value = metin; document.getElementById("f").requestSubmit(); }
+          document.getElementById("mik").onclick = () => { if (window.Ses) Ses.dinle(); };
+          ["ultron", "jarvis", "rapor ver", "laf sok", "dünyayı ele geçir", "meydan oku", "bilgi ver", "söz söyle", "şaka yap", "bilmece daha", "renk değiştir", "geri say", "sayı tut", "taş", "kağıt", "makas", "youtube aç", "google aç", "harita aç", "tekerleme", "tavsiye ver", "saat", "tarih", "yazı tura", "zar", "fıkra anlat", "bilmece sor", "motive et", "notlar", "yardım"].forEach(k => {
+            const b = document.createElement("button");
+            b.textContent = k;
+            b.onclick = () => { yazi.value = k; document.getElementById("f").requestSubmit(); };
+            document.getElementById("hazirlar").appendChild(b);
+          });
+          balon("Hoş geldiniz efendim. Sistemler hazır. Komutlar için 'yardım' yazın.");
           </script>
           </body>
           </html>
@@ -192,6 +337,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-      
           name: jarvis-apk
           path: app/build/outputs/apk/debug/app-debug.apk
