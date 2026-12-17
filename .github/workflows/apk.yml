@@ -1,4 +1,4 @@
- name: Jarvis APK
+name: Jarvis APK
 on:
   push:
   workflow_dispatch:
