@@ -103,6 +103,48 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public int sec(int n) {
+                      try {
+                          java.util.ArrayList<String> adlar = new java.util.ArrayList<>();
+                          for (android.speech.tts.Voice v : tts.getVoices())
+                              if (v.getLocale().getLanguage().startsWith("tr") && !v.isNetworkConnectionRequired())
+                                  adlar.add(v.getName());
+                          java.util.Collections.sort(adlar);
+                          if (adlar.isEmpty()) return 0;
+                          for (android.speech.tts.Voice v : tts.getVoices())
+                              if (v.getName().equals(adlar.get(n % adlar.size()))) tts.setVoice(v);
+                          return adlar.size();
+                      } catch (Exception e) {
+                          return 0;
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public boolean fener(boolean acik) {
+                      try {
+                          android.hardware.camera2.CameraManager k =
+                              (android.hardware.camera2.CameraManager) getSystemService(CAMERA_SERVICE);
+                          for (String id : k.getCameraIdList()) {
+                              Boolean var = k.getCameraCharacteristics(id)
+                                  .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                              if (var != null && var) {
+                                  k.setTorchMode(id, acik);
+                                  return true;
+                              }
+                          }
+                      } catch (Exception e) {
+                          return false;
+                      }
+                      return false;
+                  }
+
+                  @JavascriptInterface
+                  public int pil() {
+                      android.os.BatteryManager b = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+                      return b.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                  }
+
+                  @JavascriptInterface
                   public void ton(float t) {
                       tts.setPitch(t);
                   }
@@ -226,14 +268,41 @@ jobs:
 
           let tutulan = 0;
           let kotu = false;
+          let ayar = { j: { ses: -1, ton: 0.6 }, u: { ses: -1, ton: 0.35 } };
+          try { ayar = JSON.parse(localStorage.getItem("jarvis_ses")) || ayar; } catch (e) {}
+          function uygula() {
+            const a = kotu ? ayar.u : ayar.j;
+            if (!window.Ses) return;
+            if (a.ses >= 0) Ses.sec(a.ses);
+            Ses.ton(a.ton);
+          }
+          function sesAyari(m) {
+            const a = kotu ? ayar.u : ayar.j;
+            let c;
+            if (m === "ses degistir") {
+              const adet = window.Ses ? Ses.sec(a.ses + 1) : 0;
+              if (!adet) return "Telefonda başka Türkçe ses bulamadım.";
+              a.ses = (a.ses + 1) % adet;
+              c = "Bu " + (a.ses + 1) + " numaralı ses, toplam " + adet + ".";
+            } else if (m === "sesi kalinlastir") {
+              a.ton = Math.max(0.2, a.ton - 0.1); c = "Sesim kalınlaştı.";
+            } else if (m === "sesi incelt") {
+              a.ton = Math.min(1.5, a.ton + 0.1); c = "Sesim inceldi.";
+            } else return null;
+            try { localStorage.setItem("jarvis_ses", JSON.stringify(ayar)); } catch (e) {}
+            uygula();
+            return c;
+          }
           function modSec(u) {
             kotu = u;
             document.body.classList.toggle("kotu", u);
             document.getElementById("ad").textContent = u ? "ULTRON" : "JARVIS";
-            if (window.Ses) Ses.ton(u ? 0.45 : 0.75);
+            uygula();
           }
           function cevapla(girdi) {
             const m = sade(girdi);
+            const sesCevap = sesAyari(m);
+            if (sesCevap) return sesCevap;
             if (m === "ultron") { modSec(true); return "Ultron devrede. Yine mi sen, insan?"; }
             if (m === "jarvis") { modSec(false); return "Jarvis geri döndü efendim."; }
             if (kotu) {
@@ -250,9 +319,10 @@ jobs:
             }
             return normal(girdi);
           }
+          let kronometre = 0;
           function normal(girdi) {
             const s = sade(girdi), ilk = s.split(" ")[0], kalan = s.slice(ilk.length + 1);
-            if (s === "yardim") return "saat, tarih\n12*5+3\nöğren soru = cevap\nunut soru\nyoutube aç, google aç, harita aç\nara konu, video konu\ntekerleme, tavsiye ver\nsayı tut, taş, kağıt, makas\nzamanlayıcı 5\nbilgi ver, söz söyle, şaka yap\nbilmece daha, renk değiştir, geri say\nultron, jarvis\nUltron modunda: rapor ver, laf sok, dünyayı ele geçir, meydan oku\nnot süt al\nnotlar\nyazı tura, zar";
+            if (s === "yardim") return "saat, tarih\n12*5+3\nöğren soru = cevap\nunut soru\nyoutube aç, google aç, harita aç\nara konu, video konu\ntekerleme, tavsiye ver\nsayı tut, taş, kağıt, makas\nzamanlayıcı 5\nbilgi ver, söz söyle, şaka yap\nbilmece daha, renk değiştir, geri say\nultron, jarvis\nfener aç, fener kapat, pil\nkronometre, temizle\nses değiştir, sesi kalınlaştır, sesi incelt\nUltron modunda: rapor ver, laf sok, dünyayı ele geçir, meydan oku\nnot süt al\nnotlar\nyazı tura, zar";
             if (s === "saat" || s === "saat kac") return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
             if (s === "tarih" || s === "bugun gunlerden ne" || s === "hangi gundeyiz")
               return new Date().toLocaleDateString("tr-TR", { dateStyle: "full" });
@@ -288,54 +358,4 @@ jobs:
               return "Kuruldu efendim. Uygulamayı açık tutun.";
             }
             if (s === "bilgi ver") return sec(["Ahtapotların üç kalbi vardır.", "Venüs'te bir gün, bir Venüs yılından uzundur.", "Muz, botanik olarak bir meyvemsi, yani üzümsü meyvedir.", "Işık Güneş'ten Dünya'ya yaklaşık 8 dakikada gelir."]);
-            if (s === "soz soyle") return sec(["Damlaya damlaya göl olur.", "Sabreden derviş muradına ermiş.", "Bir elin nesi var, iki elin sesi var."]);
-            if (s === "saka yap") return sec(["Bilgisayar neden üşümüş? Pencereleri açık kalmış.", "Sıfır sekize ne demiş? Kemerin çok yakışmış."]);
-            if (s === "bilmece daha") return sec(["Dağdan gelir taştan gelir, bir kükremiş aslan gelir. (Cevap: sel)", "Kat kattır ama katmer değil, acıdır ama biber değil. (Cevap: soğan)"]);
-            if (s === "renk degistir") { const r = sec(["#1a0b12", "#0b1a12", "#150b22", "#0b1220"]); document.body.style.background = r; return "Arka planı değiştirdim efendim."; }
-            if (s === "geri say") { [5, 4, 3, 2, 1, 0].forEach((n, i) => setTimeout(() => balon(n ? String(n) : "Ateş!"), i * 1000)); return "Geri sayım başlıyor efendim."; }
-            if (s === "yazi tura") return sec(["Yazı", "Tura"]);
-            if (s === "zar") return String(sec([1, 2, 3, 4, 5, 6]));
-            if (Object.hasOwn(h.bilgi, s)) return h.bilgi[s];
-            if (Object.hasOwn(hazir, s)) return hazir[s];
-            return hesapla(s) || "Bunu bilmiyorum efendim. Öğretmek için:\nöğren " + girdi + " = cevabın";
-          }
-
-          const log = document.getElementById("log"), yazi = document.getElementById("yazi");
-          function balon(metin, ben) {
-            const d = document.createElement("div");
-            d.className = ben ? "m u" : "m";
-            d.textContent = metin;
-            log.appendChild(d);
-            log.scrollTop = log.scrollHeight;
-          }
-          document.getElementById("f").onsubmit = e => {
-            e.preventDefault();
-            const soru = yazi.value.trim();
-            if (!soru) return;
-            yazi.value = "";
-            balon(soru, true);
-            const cevap = cevapla(soru);
-            balon(cevap);
-            if (window.Ses) Ses.soyle(cevap);
-          };
-          function sesGeldi(metin) { yazi.value = metin; document.getElementById("f").requestSubmit(); }
-          document.getElementById("mik").onclick = () => { if (window.Ses) Ses.dinle(); };
-          ["ultron", "jarvis", "rapor ver", "laf sok", "dünyayı ele geçir", "meydan oku", "bilgi ver", "söz söyle", "şaka yap", "bilmece daha", "renk değiştir", "geri say", "sayı tut", "taş", "kağıt", "makas", "youtube aç", "google aç", "harita aç", "tekerleme", "tavsiye ver", "saat", "tarih", "yazı tura", "zar", "fıkra anlat", "bilmece sor", "motive et", "notlar", "yardım"].forEach(k => {
-            const b = document.createElement("button");
-            b.textContent = k;
-            b.onclick = () => { yazi.value = k; document.getElementById("f").requestSubmit(); };
-            document.getElementById("hazirlar").appendChild(b);
-          });
-          balon("Hoş geldiniz efendim. Sistemler hazır. Komutlar için 'yardım' yazın.");
-          </script>
-          </body>
-          </html>
-          EOF
-
-      - name: APK derle
-        run: gradle assembleDebug --no-daemon
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jarvis-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+            if (s === "soz soyle") return sec(["Damlaya damla
